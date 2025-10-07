@@ -1,0 +1,362 @@
+openapi: 3.0.3
+info:
+  title: Case Study API
+  version: 1.0.0
+servers:
+  - url: /
+
+paths:
+  /healtz:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+
+  /users:
+    post:
+      summary: Create user
+      parameters:
+        - in: header
+          name: X-User-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: Created
+    get:
+      summary: List users (example only)
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: OK
+
+  /users/{id}:
+    get:
+      summary: Get user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not found
+    patch:
+      summary: Update user
+      parameters:
+        - in: header
+          name: X-User-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: OK
+
+  /users/search/by-normalized:
+    get:
+      summary: Search users by normalized name
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: OK
+
+  /users/search/by-email:
+    get:
+      summary: Get user by email
+      parameters:
+        - in: query
+          name: email
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not found
+
+  /users/{id}/organizations:
+    get:
+      summary: List organizations a user belongs to
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+
+  /organizations:
+    post:
+      summary: Create organization
+      parameters:
+        - in: header
+          name: X-User-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+      responses:
+        '201':
+          description: Created
+    get:
+      summary: Search organizations
+      parameters:
+        - in: query
+          name: normalizedName
+          schema:
+            type: string
+        - in: query
+          name: year
+          schema:
+            type: integer
+        - in: query
+          name: size
+          schema:
+            type: string
+            enum: [MICRO, SMALL, MEDIUM, LARGE, ENTERPRISE]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: OK
+
+  /organizations/{id}:
+    get:
+      summary: Get organization
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not found
+    patch:
+      summary: Update organization
+      parameters:
+        - in: header
+          name: X-User-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+      responses:
+        '200':
+          description: OK
+
+  /organizations/by-registry:
+    get:
+      summary: Get organization by registry number
+      parameters:
+        - in: query
+          name: registryNumber
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not found
+
+  /organizations/{id}/users:
+    get:
+      summary: List users in an organization
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+
+  /invitations:
+    post:
+      summary: Create invitation
+      parameters:
+        - in: header
+          name: X-User-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: organizationId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: message
+          required: false
+          schema:
+            type: string
+            maxLength: 1000
+      responses:
+        '201':
+          description: Created
+    get:
+      summary: List invitations (basic)
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: organizationId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [ACCEPTED, REJECTED, PENDING, EXPIRED]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: OK
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        normalizedName:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, PENDING, DEACTIVATED, DELETED]
+        role:
+          type: string
+          enum: [ADMIN, MANAGER, USER]
+    Organization:
+      type: object
+      properties:
+        organizationName:
+          type: string
+        normalizedOrgName:
+          type: string
+        registryNumber:
+          type: string
+        contactEmail:
+          type: string
+          format: email
+        companySize:
+          type: string
+          enum: [MICRO, SMALL, MEDIUM, LARGE, ENTERPRISE]
+        yearFounded:
+          type: integer
